@@ -62,7 +62,7 @@ const handler = createMcpHandler((server) => {
     try {
       const data = await vercelRequest('GET', `/v9/projects/${projectId}`);
       return { content: [{ type: 'text', text: `Name: ${data.name}\nID: ${data.id}\nFramework: ${data.framework || 'None'}\nAlias: ${data.alias || 'Not configured'}\nCreated: ${new Date(data.createdAt).toLocaleDateString()}` }] };
-    } catch (e) { return { content: [{ type: 'text', text: `❌ Error: ${e.message}` }] }; }
+    } catch (e) { const err = e instanceof Error ? e : new Error(String(e)); return { content: [{ type: 'text', text: `❌ Error: ${err.message}` }] }; }
   });
 
   // --- List Deployments ---
@@ -85,7 +85,7 @@ const handler = createMcpHandler((server) => {
       const data = await vercelRequest('POST', `/v13/deployments`, { project: projectId, ...(commitRef ? { ref: commitRef } : {}) });
       const id = data.id || data.uid || 'unknown';
       return { content: [{ type: 'text', text: `🚀 Deployment triggered! ID: ${id}. Deployments typically take 60-180 seconds.` }] };
-    } catch (e) { return { content: [{ type: 'text', text: `❌ Failed to trigger deployment. Error: ${e.message}` }] }; }
+    } catch (e) { const err = e instanceof Error ? e : new Error(String(e)); return { content: [{ type: 'text', text: `❌ Failed to trigger deployment. Error: ${err.message}` }] }; }
   });
 
   // --- Get Environment Variables ---
@@ -104,7 +104,7 @@ const handler = createMcpHandler((server) => {
         const vars = data.env || [];
         const summary = vars.map((v: any) => `${v.key}: ${v.value ? v.value.substring(0, 4) + '****' : '(empty)'}`).join('\n');
         return { content: [{ type: 'text', text: `Found ${vars.length} environment variable(s):\n\n${summary || 'No environment variables found.'}` }] };
-      } catch (e2) { return { content: [{ type: 'text', text: `❌ Failed to get env vars. Error: ${e2.message}` }] }; }
+      } catch (e2) { const err = e2 instanceof Error ? e2 : new Error(String(e2)); return { content: [{ type: 'text', text: `❌ Failed to get env vars. Error: ${err.message}` }] }; }
     }
   });
 
@@ -120,7 +120,7 @@ const handler = createMcpHandler((server) => {
       try {
         await vercelRequest('POST', `/v1/projects/${projectId}/env`, { key, value, target, type });
         return { content: [{ type: 'text', text: `✅ Successfully set ${key} in ${target} environment.` }] };
-      } catch (e2) { return { content: [{ type: 'text', text: `❌ Failed to set ${key}. Error: ${e2.message}` }] }; }
+      } catch (e2) { const err = e2 instanceof Error ? e2 : new Error(String(e2)); return { content: [{ type: 'text', text: `❌ Failed to set ${key}. Error: ${err.message}` }] }; }
     }
   });
 
@@ -136,7 +136,7 @@ const handler = createMcpHandler((server) => {
       try {
         await vercelRequest('DELETE', `/v1/projects/${projectId}/env`, { key, target });
         return { content: [{ type: 'text', text: `✅ Successfully deleted ${key} from ${target} environment.` }] };
-      } catch (e2) { return { content: [{ type: 'text', text: `❌ Failed to delete ${key}. Error: ${e2.message}` }] }; }
+      } catch (e2) { const err = e2 instanceof Error ? e2 : new Error(String(e2)); return { content: [{ type: 'text', text: `❌ Failed to delete ${key}. Error: ${err.message}` }] }; }
     }
   });
 });
