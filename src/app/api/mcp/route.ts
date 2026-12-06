@@ -5,16 +5,18 @@ import { z } from 'zod';
 // Vercel API Client
 // ============================================================================
 
-const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
 const VERCEL_TEAM_ID = process.env.VERCEL_TEAM_ID || ''; // omit if personal account
 
-if (!VERCEL_TOKEN) {
-  throw new Error(
-    'Missing VERCEL_TOKEN environment variable. Create a token at vercel.com/account/tokens'
-  );
+async function getVercelToken(): Promise<string> {
+  const token = process.env.VERCEL_TOKEN;
+  if (!token) {
+    throw new Error('Missing VERCEL_TOKEN environment variable. Create a token at vercel.com/account/tokens');
+  }
+  return token;
 }
 
 async function vercelRequest(method: string, path: string, body?: any) {
+  const VERCEL_TOKEN = await getVercelToken();
   const url = `https://api.vercel.com${path}${body && method !== 'GET' ? '?' + new URLSearchParams(body as any).toString() : ''}`;
   const headers: Record<string, string> = {
     Authorization: `Bearer ${VERCEL_TOKEN}`,
