@@ -17,14 +17,15 @@ async function getVercelToken(): Promise<string> {
 
 async function vercelRequest(method: string, path: string, body?: any) {
   const VERCEL_TOKEN = await getVercelToken();
-  const url = `https://api.vercel.com${path}${body && method !== 'GET' ? '?' + new URLSearchParams(body as any).toString() : ''}`;
+  let url = `https://api.vercel.com${path}`;
+  if (VERCEL_TEAM_ID) {
+    const separator = url.includes('?') ? '&' : '?';
+    url += `${separator}teamId=${VERCEL_TEAM_ID}`;
+  }
   const headers: Record<string, string> = {
     Authorization: `Bearer ${VERCEL_TOKEN}`,
     'Content-Type': 'application/json',
   };
-  if (VERCEL_TEAM_ID) {
-    headers['Authorization'] += `&teamId=${VERCEL_TEAM_ID}`;
-  }
 
   const res = await fetch(url, {
     method,
