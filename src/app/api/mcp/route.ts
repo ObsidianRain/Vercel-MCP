@@ -50,7 +50,8 @@ const handler = createMcpHandler((server) => {
     inputSchema: z.object({ limit: z.number().int().min(1).max(100).optional().default(20), page: z.number().int().min(0).optional().default(0) }),
   }, async ({ limit, page }) => {
     const data = await vercelRequest('GET', `/v2/projects?limit=${limit}&offset=${page * limit}`);
-    const projects = data.projects || [];
+    // Vercel /v2/projects returns array at root, but v1 returns { projects: [...] }
+    const projects = Array.isArray(data) ? data : (data.projects || []);
     const summary = projects.map((p: any) => `[${p.id}] ${p.name} — Framework: ${p.framework || 'None'} — Alias: ${p.alias || 'N/A'}`).join('\n');
     return { content: [{ type: 'text', text: `Found ${projects.length} project(s):\n\n${summary || 'No projects found.'}` }] };
   });
@@ -71,7 +72,7 @@ const handler = createMcpHandler((server) => {
     description: 'List deployments for a Vercel project. Use this to check deployment status before redeploying.',
     inputSchema: z.object({ projectId: z.string(), limit: z.number().int().min(1).max(50).optional().default(10) }),
   }, async ({ projectId, limit }) => {
-    const data = await vercelRequest('GET', `/v6/deployments`, { projectId, limit });
+    const data = await vercelRequest('GET', `/v6/deployments?projectId=${encodeURIComponent(projectId)}&limit=${limit}`, {});
     const deployments = data.deployments || [];
     const summary = deployments.map((d: any) => `[${d.id}] ${d.status} - ${d.url} (${new Date(d.created).toLocaleString()})`).join('\n');
     return { content: [{ type: 'text', text: `Found ${deployments.length} deployment(s):\n\n${summary || 'No deployments found.'}` }] };
