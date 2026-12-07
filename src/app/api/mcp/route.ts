@@ -84,7 +84,12 @@ const handler = createMcpHandler((server) => {
     inputSchema: z.object({ projectId: z.string(), commitRef: z.string().optional() }),
   }, async ({ projectId, commitRef }) => {
     try {
-      const data = await vercelRequest('POST', `/v13/deployments`, { project: projectId, ...(commitRef ? { ref: commitRef } : {}) });
+      const data = await vercelRequest('POST', `/v13/deployments`, { 
+        project: projectId, 
+        ...(commitRef ? { ref: commitRef } : {}),
+        name: `redeploy-${Date.now()}`,
+        target: 'production',
+      });
       const id = data.id || data.uid || 'unknown';
       return { content: [{ type: 'text', text: `🚀 Deployment triggered! ID: ${id}. Deployments typically take 60-180 seconds.` }] };
     } catch (e) { const err = e instanceof Error ? e : new Error(String(e)); return { content: [{ type: 'text', text: `❌ Failed to trigger deployment. Error: ${err.message}` }] }; }
